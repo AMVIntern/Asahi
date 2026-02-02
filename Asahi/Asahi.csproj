@@ -22,9 +22,11 @@
 		<None Remove="Resources\Logos\Splash.png" />
 		<None Remove="Resources\CollapseArrow.png" />
 		<None Remove="Resources\ExpandArrow.png" />
+		<None Remove="Resources\Logos\AsahiLogo.png" />
 	</ItemGroup>
 	<ItemGroup>
 		<Resource Include="Resources\Logos\AMVLogoWhiteBorder.png" />
+		<Resource Include="Resources\Logos\AsahiLogo.png" />
 		<Resource Include="Resources\CollapseArrow.png" />
 		<Resource Include="Resources\ExpandArrow.png" />
 	</ItemGroup>

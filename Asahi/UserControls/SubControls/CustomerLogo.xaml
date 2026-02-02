@@ -22,7 +22,7 @@
             Height="110"
             Margin="5">
                 <Image.Source>
-                    <BitmapImage UriSource="pack://application:,,,/Asahi;component/Resources/Logos/AMVLogoWhiteBorder.png" />
+                    <BitmapImage UriSource="pack://application:,,,/Asahi;component/Resources/Logos/AsahiLogo.png" />
                 </Image.Source>
             </Image>
         </Border>
