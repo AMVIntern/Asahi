@@ -1,4 +1,4 @@
-﻿using Asahi.AppCycleManager;
+using Asahi.AppCycleManager;
 using Asahi.DataServices;
 using Asahi.Helpers;
 using Asahi.ImageSources;
@@ -53,7 +53,6 @@ namespace Asahi
                         return new NavigationBarViewModel(
                             navigationStore,
                             () => provider.GetRequiredService<HomeViewModel>(),
-                            () => provider.GetRequiredService<RecipeManagerViewModel>(),
                             modalStore);
                     })
                     .AddSingleton<JSONDataService>()

@@ -1,4 +1,4 @@
-﻿using Asahi.AppCycleManager;
+using Asahi.AppCycleManager;
 using Asahi.Base;
 using Asahi.DataServices;
 using Asahi.Enums;
@@ -10,6 +10,7 @@ using Asahi.Navigation.Stores;
 using Asahi.Stores;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.IO;
+using System.Windows.Threading;
 
 namespace Asahi.ViewModels
 {
@@ -25,6 +26,9 @@ namespace Asahi.ViewModels
         private readonly CameraFrameGrabber _cameraFrameGrabber;
         private readonly TriggerSessionManager _triggerSessionManager;
         private readonly CancellationTokenSource _cts = new();
+        private readonly List<Task> _cameraTasks = new();
+        private DispatcherTimer? _syncTimer;
+        private const int FrameIntervalSeconds = 5;
 
         [ObservableProperty]
         private string[]? barcodeResults;
@@ -46,6 +50,26 @@ namespace Asahi.ViewModels
             if (AppEnvironment.IsOfflineMode)
             {
                 _imageSources.Add(new FolderImageLoader(Path.Combine(PathConfig.LocalImagePath, "Cam1"), _imageStore, "Cam1", _imageLogger));
+
+                _syncTimer = new DispatcherTimer
+                {
+                    Interval = TimeSpan.FromSeconds(FrameIntervalSeconds)
+                };
+                _syncTimer.Tick += async (s, e) =>
+                {
+                    foreach (var source in _imageSources)
+                    {
+                        try
+                        {
+                            await source.GrabNextFrameAsync();
+                        }
+                        catch (Exception ex)
+                        {
+                            AppLogger.Error($"[Offline] Grab failed for {source.CameraId}: {ex.Message}", ex);
+                        }
+                    }
+                };
+                _syncTimer.Start();
             }
             else
             {
@@ -86,6 +110,8 @@ namespace Asahi.ViewModels
                     );
                     _imageSources.Add(loader);
                     _activeCameraIds.Add(cameraId);
+
+                    StartGrabbingForLoader(loader);
                     return true;
                 }
             }
@@ -96,6 +122,27 @@ namespace Asahi.ViewModels
 
             return false;
         }
+
+        private void StartGrabbingForLoader(IImageSource loader)
+        {
+            var task = Task.Run(async () =>
+            {
+                while (!_cts.Token.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await loader.GrabNextFrameAsync();
+                    }
+                    catch (Exception ex)
+                    {
+                        AppLogger.Error($"[GrabLoop] {loader.CameraId}: {ex.Message}", ex);
+                    }
+                    await Task.Delay(1000, _cts.Token);
+                }
+            }, _cts.Token);
+            _cameraTasks.Add(task);
+        }
+
         private void StartCameraReconnectLoop(string cameraId, CameraViewModel viewModel)
         {
             Task.Run(async () =>
@@ -119,58 +166,11 @@ namespace Asahi.ViewModels
                 _ => null
             };
         }
-        public async Task TriggerInspectionAsync()
-        {
-            try
-            {
-                AppLogger.Info("[Trigger] Manual inspection triggered");
-                AppLogger.Info("[Loading] Set IsLoading = true (trigger pressed)");
-
-                _imageStore.ClearImages();
-
-                if (AppEnvironment.IsOfflineMode)
-                {
-                    foreach (var source in _imageSources)
-                    {
-                        if (source is FolderImageLoader folderLoader)
-                        {
-                            try
-                            {
-                                await folderLoader.GrabNextFrameAsync();
-                            }
-                            catch (Exception ex)
-                            {
-                                AppLogger.Error($"[Trigger] Failed to grab frame from FolderImageLoader ({folderLoader.CameraId}): {ex.Message}", ex);
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    foreach (var source in _imageSources)
-                    {
-                        if (source is CameraImageLoader cameraLoader)
-                        {
-                            try
-                            {
-                                await cameraLoader.GrabNextFrameAsync();
-                            }
-                            catch (Exception ex)
-                            {
-                                AppLogger.Error($"[Trigger] Failed to grab frame from CameraImageLoader ({cameraLoader.CameraId}): {ex.Message}", ex);
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLogger.Error($"[Trigger] Failed to trigger inspection: {ex.Message}", ex);
-            }
-        }
         public void Dispose()
         {
-            throw new NotImplementedException();
+            _cts.Cancel();
+            _cts.Dispose();
+            _syncTimer?.Stop();
         }
     }
 }

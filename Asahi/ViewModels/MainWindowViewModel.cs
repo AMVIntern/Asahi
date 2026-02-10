@@ -1,11 +1,10 @@
-﻿using Asahi.AppCycleManager;
+using Asahi.AppCycleManager;
 using Asahi.Base;
 using Asahi.DataServices;
 using Asahi.Models;
 using Asahi.Navigation.Stores;
 using Asahi.Stores;
 using Asahi.Vision.Coordinator;
-using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -50,11 +49,6 @@ namespace Asahi.ViewModels
                 { "Cam1", homeViewModel.Cam1 },
             };
             var bootstrapper = new InspectionBoostrapper(imageStore, cameraViewModels, imageLogger, triggerSessionManager, recipeManagerViewModel, homeViewModel);
-        }
-        [RelayCommand]
-        private async Task TriggerInspection()
-        {
-            await _homeViewModel.TriggerInspectionAsync();
         }
         private void NavigationStore_CurrentViewModelChanged()
         {

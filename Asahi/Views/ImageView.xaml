@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Asahi.Views.ImageView"
+<UserControl x:Class="Asahi.Views.ImageView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:HalconDotNet="http://schemas.mvtec.com/halcondotnet"
@@ -15,8 +15,6 @@
             <!-- Camera title row -->
             <RowDefinition Height="*"/>
             <!-- Camera image -->
-            <RowDefinition Height="Auto"/>
-            <!-- Trigger button -->
         </Grid.RowDefinitions>
 
         <!-- Header -->
@@ -47,18 +45,5 @@
                 <HalconDotNet:HIconicDisplayObjectWPF IconicObject="{Binding Image}" />
             </HalconDotNet:HSmartWindowControlWPF>
         </Border>
-
-        <!-- TRIGGER BUTTON BELOW CAMERA -->
-        <Button Grid.Row="2"
-                Content="Trigger"
-                Command="{Binding DataContext.TriggerInspectionCommand,
-                                  RelativeSource={RelativeSource AncestorType=Window}}"
-                Style="{StaticResource NavigationPrimaryButton}"
-                Height="150"
-                FontSize="30"
-                Margin="10"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                MinWidth="200"/>
     </Grid>
 </UserControl>

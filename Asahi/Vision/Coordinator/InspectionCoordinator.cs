@@ -1,4 +1,4 @@
-﻿using Asahi.AppCycleManager;
+using Asahi.AppCycleManager;
 using Asahi.DataServices;
 using Asahi.Helpers;
 using Asahi.Stores;
@@ -82,21 +82,26 @@ namespace Asahi.Vision.Coordinator
                 AppLogger.Info($"  • {r.InspectionName}: {(r.Passed ? "PASS" : "FAIL")} | Confidence = {r.Confidence}");
             }
 
-            // Extract barcode results from context and update HomeViewModel
-            if (context.Parameters.TryGetValue("BarCode", out var barcodeObj) && barcodeObj is string[] barcodeArray)
+            // Always update barcode display for this inspection result (clear when none found or failed)
+            if (_homeViewModel != null)
             {
-                if (_homeViewModel != null)
+                Application.Current.Dispatcher.Invoke(() =>
                 {
-                    // Ensure UI updates happen on the UI thread
-                    Application.Current.Dispatcher.Invoke(() =>
+                    if (context.Parameters.TryGetValue("BarCode", out var barcodeObj) && barcodeObj is string[] barcodeArray)
                     {
                         _homeViewModel.BarcodeResults = barcodeArray;
-                        _homeViewModel.BarcodeDisplayText = barcodeArray.Length > 0 
-                            ? string.Join("", barcodeArray) 
+                        _homeViewModel.BarcodeDisplayText = barcodeArray.Length > 0
+                            ? string.Join("", barcodeArray)
                             : "No barcode detected";
-                    });
-                    AppLogger.Info($"[Barcode] Updated HomeViewModel with barcode: {string.Join("", barcodeArray)}");
-                }
+                        if (barcodeArray.Length > 0)
+                            AppLogger.Info($"[Barcode] Updated HomeViewModel with barcode: {string.Join("", barcodeArray)}");
+                    }
+                    else
+                    {
+                        _homeViewModel.BarcodeResults = Array.Empty<string>();
+                        _homeViewModel.BarcodeDisplayText = "No barcode detected";
+                    }
+                });
             }
 
             if (_cameraViewModels.TryGetValue(result.CameraId, out var vm))
@@ -109,6 +114,18 @@ namespace Asahi.Vision.Coordinator
                 .Select(ir => ir.Confidence)
                 .DefaultIfEmpty(0.0)
                 .Max();
+
+            // Log captured image to file when enabled (config: AppConfigModel.LogAllImages)
+            try
+            {
+                long timestamp = _imageStore.GetTimestamp(cameraId);
+                string resultLabel = overallPass ? "Pass" : "Fail";
+                await _imageLogger.LogIfEnabledAsync(image, timestamp, cameraId, resultLabel, maxConfidence, "tiff");
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Error($"[ImageLog] Failed to log image for {cameraId}", ex);
+            }
         }
 
         private CameraInspectionResult ConvertContextToCameraInspectionResult(string cameraId, InspectionContext context)

@@ -1,4 +1,4 @@
-﻿using Asahi.Base;
+using Asahi.Base;
 using Asahi.Helpers;
 using Asahi.Navigation.Stores;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -19,7 +19,6 @@ namespace Asahi.ViewModels
     {
         private readonly NavigationStore _navigationStore;
         private readonly Func<HomeViewModel> _getHomeViewModel;
-        private readonly Func<RecipeManagerViewModel> _getRecipeManagerViewModel;
         private readonly ModalStore _modalStore;
         //private readonly UserStore _userStore;
        // private readonly UserManagerViewModel _userManagerViewModel;
@@ -49,13 +48,6 @@ namespace Asahi.ViewModels
         }
 
         [RelayCommand]
-        public void RecipeManagerButton()
-        {
-            Debug.WriteLine("Recipe Manager Button Clicked!");
-            _navigationStore.CurrentViewModel = _getRecipeManagerViewModel();
-        }
-
-        [RelayCommand]
         public async Task ExitApplicationButton()
         {
             bool confirm = await _modalStore.ShowConfirmationAsync("Exit Application!", "Are you sure you want to exit?");
@@ -69,15 +61,13 @@ namespace Asahi.ViewModels
             }
         }
 
-        public NavigationBarViewModel(NavigationStore navigationStore, Func<HomeViewModel> getHomeViewModel,
-                                      Func<RecipeManagerViewModel> getRecipeManagerViewModel, ModalStore modalStore
+        public NavigationBarViewModel(NavigationStore navigationStore, Func<HomeViewModel> getHomeViewModel, ModalStore modalStore
                                      // UserStore userStore, UserManagerViewModel userManagerViewModel
             )
         {
             AppLogger.Info("Navigation Bar Initializing...");
             _navigationStore = navigationStore;
             _getHomeViewModel = getHomeViewModel;
-            _getRecipeManagerViewModel = getRecipeManagerViewModel;
             _modalStore = modalStore;
             //_userStore = userStore;
             //_userManagerViewModel = userManagerViewModel;

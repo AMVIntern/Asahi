@@ -50,6 +50,14 @@ namespace Asahi.ImageSources
                 try
                 {
                     HImage image = new HImage(imagePath);
+                    
+                    // Rotate image immediately after loading
+                    HImage rotatedImage = new HImage();
+                    HOperatorSet.RotateImage(image, out HObject rotatedImg, 90, "constant");
+                    rotatedImage = new HImage(rotatedImg);
+                    image.Dispose();
+                    image = rotatedImage;
+                    
                     _imageStore.UpdateImage(_cameraId, image);
                 }
                 catch (Exception ex)

@@ -67,9 +67,17 @@ namespace Asahi.ImageSources
                 {
                     HOperatorSet.GrabImage(out HObject img, acqHandle);
                     hImage = new HImage(img);
+                    
+                    // Rotate image immediately after acquisition
+                    HImage rotatedImage = new HImage();
+                    HOperatorSet.RotateImage(hImage, out HObject rotatedImg, 90, "constant");
+                    rotatedImage = new HImage(rotatedImg);
+                    hImage.Dispose();
+                    hImage = rotatedImage;
+                    
                     timeout = false;
-                    AppLogger.Info($"[CAPTURE:OK] cam={_cameraId} via GrabImage");
-                    Debug.WriteLine($"Image {_cameraId} Captured!");
+                    AppLogger.Info($"[CAPTURE:OK] cam={_cameraId} via GrabImage (rotated 90°)");
+                    Debug.WriteLine($"Image {_cameraId} Captured and Rotated!");
                 }
                 catch (Exception ex)
                 {
